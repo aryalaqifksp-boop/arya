@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FF STORE PRO</title>
+</head>
+<body style="font-family:sans-serif; text-align:center;">
+
+<h2>🔥 FF STORE 🔥</h2>
+
+<div id="auth">
+  <h3>Login / Daftar</h3>
+  <input id="user" placeholder="Username"><br><br>
+  <input id="pass" type="password" placeholder="Password"><br><br>
+  <button onclick="login()">Login</button>
+  <button onclick="register()">Daftar</button>
+</div>
+
+<div id="menu" style="display:none;">
+  <h3 id="welcome"></h3>
+  <p>💰 Saldo: Rp <span id="saldo">0</span></p>
+
+  <button onclick="deposit()">💸 Deposit</button>
+  <button onclick="confirmDeposit()">✅ Saya sudah bayar</button>
+  <button onclick="logout()">Logout</button>
+
+  <hr>
+
+  <h3>📦 Produk</h3>
+  <p>Verifikasi ID FF Kipas - Rp1000</p>
+  <button onclick="buy()">Beli</button>
+
+  <p id="result"></p>
+</div>
+
+<script>
+let currentUser = null;
+
+function register(){
+  let u = user.value;
+  let p = pass.value;
+
+  if(localStorage.getItem(u)){
+    alert("User sudah ada!");
+    return;
+  }
+
+  let data = { password:p, saldo:0 };
+  localStorage.setItem(u, JSON.stringify(data));
+  alert("Daftar berhasil!");
+}
+
+function login(){
+  let u = user.value;
+  let p = pass.value;
+
+  let data = JSON.parse(localStorage.getItem(u));
+
+  if(!data || data.password != p){
+    alert("Login gagal!");
+    return;
+  }
+
+  currentUser = u;
+  auth.style.display="none";
+  menu.style.display="block";
+  update();
+}
+
+function update(){
+  let data = JSON.parse(localStorage.getItem(currentUser));
+  saldo.innerText = data.saldo;
+  welcome.innerText = "Halo, " + currentUser;
+}
+
+function deposit(){
+  window.open("https://dev.xen.to/zf_Ke5Mx", "_blank");
+}
+
+function confirmDeposit(){
+  let data = JSON.parse(localStorage.getItem(currentUser));
+  data.saldo += 10000;
+  localStorage.setItem(currentUser, JSON.stringify(data));
+  update();
+  alert("Saldo berhasil ditambahkan!");
+}
+
+function buy(){
+  let data = JSON.parse(localStorage.getItem(currentUser));
+
+  if(data.saldo < 1000){
+    alert("Saldo kurang!");
+    return;
+  }
+
+  data.saldo -= 1000;
+  localStorage.setItem(currentUser, JSON.stringify(data));
+
+  update();
+
+  result.innerHTML = `
+  ✅ Pembelian berhasil!<br>
+  👉 <a href="https://ffkipasverif.my.id" target="_blank">
+  Klik verifikasi FF
+  </a>`;
+}
+
+function logout(){
+  location.reload();
+}
+</script>
+
+</body>
+</html>
